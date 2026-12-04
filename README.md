@@ -13,12 +13,13 @@ Your own personal trainer app for iPhone.
 3. Tap **Add to Home Screen**, then **Add**.
 4. Open **gum-app** from your Home Screen and log in.
 
-## Turn on the 5:10 pm reminder
+## Turn on the reminder (5:10 pm, or your own time)
 
 1. Open gum-app from the Home Screen (not from Safari).
 2. Go to **Settings** and tap **Turn on reminders**.
 3. Tap **Allow**.
 4. Tap **Send a test** to check it works.
+5. To change the time: **Settings → Reminder → Time** and **Time zone**. It saves by itself.
 
 If no reminder comes, open iPhone **Settings → Notifications → gum-app** and turn on **Allow Notifications**.
 
@@ -35,6 +36,7 @@ If no reminder comes, open iPhone **Settings → Notifications → gum-app** and
 - Offline first: Dexie (IndexedDB) on the phone, then sync to Supabase (`src/lib/sync.ts`).
   Rows have fixed ids, so sending twice never makes a copy. The newest `updated_at` wins.
 - Pictures: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense), copied to the Supabase Storage bucket `exercise-images` (`scripts/upload-images.mjs`).
-- Reminder: Supabase `pg_cron` calls `/api/cron/remind`. Vercel Cron calls `/api/cron/keepalive` once a day so the database does not sleep.
+- Reminder: Supabase `pg_cron` calls `/api/cron/remind` every 5 minutes. Each person has their own
+  `reminder_time` and `time_zone`; the endpoint sends once per person per day (`reminder_sent` table). Vercel Cron calls `/api/cron/keepalive` once a day so the database does not sleep.
 - Database: `supabase/migrations/`.
 - Tests: `npm test`.

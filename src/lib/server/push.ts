@@ -2,7 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { generateVAPIDKeys, sendNotification } from "web-push";
 import { buildCalendar, NO_ACTIVITY, type DayActivity, type DayKind } from "@/lib/plan";
-import { addDays, newYorkNow } from "@/lib/dates";
+import { addDays, DEFAULT_TIME_ZONE, zonedNow } from "@/lib/dates";
 import { runPlan } from "@/lib/workouts";
 
 export function serviceDb(): SupabaseClient {
@@ -33,12 +33,12 @@ export async function vapidKeys(db = serviceDb()) {
   return (await read())!;
 }
 
-/** "Today: Workout A – 45 minutes" for this user (New York time), or null on rest days. */
+/** "Today: Workout A – 45 minutes" for this user (in their own time zone), or null on rest days. */
 export async function todayMessage(db: SupabaseClient, userId: string) {
-  const { date: today } = newYorkNow();
+  const profile = await db.from("profile").select("*").eq("user_id", userId).eq("id", "me").maybeSingle();
+  const { date: today } = zonedNow(profile.data?.time_zone || DEFAULT_TIME_ZONE);
   const since = addDays(today, -21);
-  const [profile, days, sets, runs] = await Promise.all([
-    db.from("profile").select("*").eq("user_id", userId).eq("id", "me").maybeSingle(),
+  const [days, sets, runs] = await Promise.all([
     db.from("workout_days").select("date,kind").eq("user_id", userId).is("deleted_at", null).gte("date", since),
     db.from("set_logs").select("date,section,done").eq("user_id", userId).is("deleted_at", null).eq("done", true).gte("date", since),
     db.from("runs").select("date").eq("user_id", userId).is("deleted_at", null).gte("date", since),

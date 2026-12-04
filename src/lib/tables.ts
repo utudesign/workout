@@ -1,6 +1,6 @@
 // The tables we sync between the phone and Supabase, and their columns.
 export const TABLES = {
-  profile: ["sex", "age", "height_cm", "start_weight_kg", "goal", "equipment", "minutes", "rest_seconds", "reminder_on", "start_date", "onboarded"],
+  profile: ["sex", "age", "height_cm", "start_weight_kg", "goal", "equipment", "minutes", "rest_seconds", "reminder_on", "start_date", "onboarded", "reminder_time", "time_zone"],
   workout_days: ["date", "kind", "note"],
   set_logs: ["date", "section", "exercise_id", "set_no", "target_reps", "target_seconds", "reps", "seconds", "weight_kg", "done", "done_at"],
   exercise_feedback: ["date", "exercise_id", "feeling", "all_done", "weight_kg", "reps", "seconds", "easy_week"],
@@ -34,6 +34,10 @@ export interface Profile extends BaseRow {
   reminder_on: boolean;
   start_date: string;
   onboarded: boolean;
+  /** "17:10" = 5:10 pm. Empty = 5:10 pm. */
+  reminder_time?: string | null;
+  /** Like "America/New_York". Empty = New York. */
+  time_zone?: string | null;
 }
 export interface WorkoutDay extends BaseRow { date: string; kind: string; note: string | null }
 export interface SetLog extends BaseRow {

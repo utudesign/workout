@@ -4,7 +4,7 @@ import { useAuth, useClerk } from "@clerk/nextjs";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Bell, CloudUpload, Download, Upload, Undo2, Smartphone, Info, LogOut, RefreshCw, User, Dumbbell } from "lucide-react";
 import { EQUIPMENT_INFO, EXERCISES, type Equipment } from "@/data/exercises";
-import { daysBetween, shortDate, timeAgo, todayKey } from "@/lib/dates";
+import { DEFAULT_REMINDER_TIME, DEFAULT_TIME_ZONE, daysBetween, deviceTimeZone, isTimeZone, niceClock, niceTimeZone, shortDate, timeAgo, todayKey } from "@/lib/dates";
 import { exportAll, importBackup, saveFile, toCsv } from "@/lib/backup";
 import { restore, save } from "@/lib/store";
 import { getSyncState, pendingCount, subscribeSync, syncNow } from "@/lib/sync";
@@ -62,6 +62,49 @@ function deletedGroups(data: AppData) {
   });
 }
 
+const COMMON_ZONES = [
+  "America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles",
+  "America/Anchorage", "Pacific/Honolulu", "Europe/London", "Europe/Berlin", "Asia/Ulaanbaatar", "Asia/Tokyo", "Australia/Sydney",
+];
+function timeZoneList(current: string, device: string): string[] {
+  let all: string[] = [];
+  try { all = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []; } catch {}
+  return [...new Set([current, device, ...COMMON_ZONES, ...all])].filter(isTimeZone).sort();
+}
+
+function ReminderTime({ time, zone, onChange }: { time: string; zone: string; onChange: (f: Record<string, unknown>) => void }) {
+  const device = deviceTimeZone();
+  const zones = timeZoneList(zone, device);
+  return (
+    <div className="mt-3 grid gap-3">
+      <label className="grid gap-1 text-lg">
+        <span className="font-semibold">Time</span>
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => e.target.value && onChange({ reminder_time: e.target.value })}
+          className="h-14 rounded-xl border border-border bg-background px-4 text-2xl font-bold"
+        />
+      </label>
+      <label className="grid gap-1 text-lg">
+        <span className="font-semibold">Time zone</span>
+        <select
+          value={zone}
+          onChange={(e) => onChange({ time_zone: e.target.value })}
+          className="h-14 rounded-xl border border-border bg-background px-3 text-lg"
+        >
+          {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+        </select>
+      </label>
+      {zone !== device && (
+        <Button size="big" variant="secondary" onClick={() => onChange({ time_zone: device })}>
+          Use this phone&apos;s time zone ({niceTimeZone(device)})
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function SettingsScreen({ data }: { data: AppData }) {
   const p = data.profile;
   const sync = useSyncExternalStore(subscribeSync, getSyncState, getSyncState);
@@ -113,7 +156,10 @@ export function SettingsScreen({ data }: { data: AppData }) {
       </Section>
 
       <Section icon={Bell} title="Reminder">
-        <p className="text-lg">On workout days at <b>5:10 pm</b> you get: “Today: Workout A – 45 minutes”.</p>
+        <p className="text-lg">
+          On workout days at <b>{niceClock(p?.reminder_time || DEFAULT_REMINDER_TIME)}</b> ({niceTimeZone(p?.time_zone || DEFAULT_TIME_ZONE)} time) you get: “Today: Workout A – 45 minutes”.
+        </p>
+        <ReminderTime time={p?.reminder_time || DEFAULT_REMINDER_TIME} zone={p?.time_zone || DEFAULT_TIME_ZONE} onChange={setP} />
         <p className="mt-1 text-base text-muted-foreground">{data.subs.length ? `Reminders are on for ${data.subs.length} device(s).` : "Reminders are off on this phone."}</p>
         <div className="mt-3 grid gap-2">
           <Button size="big" onClick={async () => { const r = await turnOnReminders().catch((e) => String(e)); setPushMsg(r === "ok" ? "Reminders are on! ✅" : r); }}>

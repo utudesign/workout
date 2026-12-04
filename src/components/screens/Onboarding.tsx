@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Equipment } from "@/data/exercises";
-import { todayKey } from "@/lib/dates";
+import { DEFAULT_REMINDER_TIME, deviceTimeZone, todayKey } from "@/lib/dates";
 import { save } from "@/lib/store";
 import type { AppData } from "@/lib/useData";
 import { NumberBox } from "../bits";
@@ -48,6 +48,7 @@ export function Onboarding({ data }: { data: AppData }) {
         await save("profile", "me", {
           sex: "male", age, height_cm: height, start_weight_kg: weight, goal: DEFAULT_GOAL, equipment, minutes: 45,
           rest_seconds: 75, reminder_on: true, start_date: todayKey(), onboarded: true,
+          reminder_time: DEFAULT_REMINDER_TIME, time_zone: deviceTimeZone(),
         });
       }}>Let&apos;s start! <ArrowRight /></Button>
     </div>
