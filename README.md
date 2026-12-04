@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# gum-app
 
-## Getting Started
+Your own personal trainer app for iPhone.
 
-First, run the development server:
+- Plan: strength on Mon / Wed / Fri, runs on Tue / Thu / Sat, stretching and a walk on Sunday.
+- Every exercise has 2 pictures (start and end), 3 short steps and 1 "Be careful" tip.
+- Everything you tap is saved right away. With no internet, it is saved on the phone first and sent to the cloud later.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Put it on your iPhone
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Open the app link in **Safari**.
+2. Tap the **Share** button (the square with an arrow up).
+3. Tap **Add to Home Screen**, then **Add**.
+4. Open **gum-app** from your Home Screen and log in.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Turn on the 5:10 pm reminder
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Open gum-app from the Home Screen (not from Safari).
+2. Go to **Settings** and tap **Turn on reminders**.
+3. Tap **Allow**.
+4. Tap **Send a test** to check it works.
 
-## Learn More
+If no reminder comes, open iPhone **Settings → Notifications → gum-app** and turn on **Allow Notifications**.
 
-To learn more about Next.js, take a look at the following resources:
+## Your data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Settings → Download my data** saves a JSON file and a CSV file. Choose **Save to Files**.
+- **Settings → Load backup** brings a file back. Nothing is doubled.
+- **Settings → Recently deleted** keeps deleted items for 30 days.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it is built (for a developer)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js (App Router, TypeScript), Tailwind, shadcn/ui. Deployed on Vercel.
+- Login: Clerk. Data: Supabase (Postgres with Row Level Security; each row belongs to the Clerk user id).
+- Offline first: Dexie (IndexedDB) on the phone, then sync to Supabase (`src/lib/sync.ts`).
+  Rows have fixed ids, so sending twice never makes a copy. The newest `updated_at` wins.
+- Pictures: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense), copied to the Supabase Storage bucket `exercise-images` (`scripts/upload-images.mjs`).
+- Reminder: Supabase `pg_cron` calls `/api/cron/remind`. Vercel Cron calls `/api/cron/keepalive` once a day so the database does not sleep.
+- Database: `supabase/migrations/`.
+- Tests: `npm test`.
