@@ -10,6 +10,9 @@ import { COMMON, TABLES, TABLE_NAMES, type BaseRow, type TableName } from "./tab
 export interface Remote {
   upsert(table: TableName, rows: Record<string, unknown>[]): Promise<void>;
   pullSince(table: TableName, since: string | null): Promise<Record<string, unknown>[]>;
+  /** True only when we are really logged in as this user. Without it, the cloud would
+   *  answer "no data" and we could think a new phone has nothing saved. */
+  loggedInAs?(userId: string): Promise<boolean>;
 }
 
 export interface SyncState {
@@ -78,6 +81,7 @@ export async function syncNow(): Promise<void> {
   running = (async () => {
     set({ syncing: true });
     try {
+      if (remote!.loggedInAs && !(await remote!.loggedInAs(userId!))) throw new Error("Not logged in yet");
       do {
         again = false;
         await push();

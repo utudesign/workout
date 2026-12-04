@@ -28,6 +28,16 @@ export function supabaseRemote(): Remote | null {
   const sb = supabase();
   if (!sb) return null;
   return {
+    async loggedInAs(userId) {
+      const token = await getToken();
+      if (!token) return false;
+      try {
+        const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        return payload.sub === userId;
+      } catch {
+        return false;
+      }
+    },
     async upsert(table, rows) {
       const { error } = await sb.from(table).upsert(rows, { onConflict: "user_id,id" });
       if (error) throw new Error(`${table}: ${error.message}`);

@@ -99,3 +99,23 @@ describe("sync – never lose, never duplicate", () => {
     expect(run?._dirty).toBe(0);
   });
 });
+
+describe("sync – not logged in yet", () => {
+  it("does not say 'saved' and keeps rows waiting until the login is ready", async () => {
+    const cloud = fakeCloud();
+    let loggedIn = false;
+    configureSync({ ...cloud.remote, loggedInAs: async (u) => loggedIn && u === "u" }, "u");
+    await save("runs", "2026-12-08", { date: "2026-12-08", kind: "easy", distance_mi: 2, seconds: 1200 });
+    await syncNow();
+    const { getSyncState } = await import("@/lib/sync");
+    expect(getSyncState().firstPullDone).toBe(false);
+    expect(getSyncState().lastSyncedAt).toBe(null);
+    expect(await pendingCount()).toBe(1);
+
+    loggedIn = true;
+    await syncNow();
+    expect(getSyncState().firstPullDone).toBe(true);
+    expect(await pendingCount()).toBe(0);
+    expect(cloud.tables.runs.size).toBe(1);
+  });
+});

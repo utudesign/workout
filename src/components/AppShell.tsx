@@ -50,6 +50,7 @@ export function AppShell() {
     () => null
   );
   const [waited, setWaited] = useState(false);
+  const [waitedLong, setWaitedLong] = useState(false);
   const tokenRef = useRef(getToken);
   const loadedRef = useRef(isLoaded);
   useEffect(() => {
@@ -61,7 +62,8 @@ export function AppShell() {
   useEffect(() => {
     void loadLastSynced();
     const t = setTimeout(() => setWaited(true), 6000);
-    return () => clearTimeout(t);
+    const t2 = setTimeout(() => setWaitedLong(true), 25000);
+    return () => { clearTimeout(t); clearTimeout(t2); };
   }, []);
 
   useEffect(() => {
@@ -144,7 +146,9 @@ export function AppShell() {
   }
 
   const needsOnboarding = !data.profile?.onboarded;
-  if (needsOnboarding && !sync.firstPullDone && sync.online && !waited) {
+  // Before showing "first start" questions, check the cloud for your saved data,
+  // so a new phone never writes over it. (Logged in: wait up to 25 s; otherwise 6 s.)
+  if (needsOnboarding && !sync.firstPullDone && sync.online && !(isSignedIn ? waitedLong : waited)) {
     return <div className="grid min-h-dvh place-items-center text-xl text-muted-foreground">Loading your data…</div>;
   }
 
