@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "db-check": "node --env-file=.env.local scripts/db-check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

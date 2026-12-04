@@ -51,8 +51,10 @@ export function AppShell() {
   );
   const [waited, setWaited] = useState(false);
   const tokenRef = useRef(getToken);
+  const loadedRef = useRef(isLoaded);
   useEffect(() => {
     tokenRef.current = getToken;
+    loadedRef.current = isLoaded;
   });
 
   // Remember who is logged in, so the app also opens without internet.
@@ -78,12 +80,21 @@ export function AppShell() {
 
   // Online / offline, and sync when the app comes back to the front.
   useEffect(() => {
-    const on = () => setOnline(true);
+    const on = () => {
+      setOnline(true);
+      // If the app was opened with no internet, the login code could not load.
+      // Reload once so we can log in and send the waiting items (they are safe on the phone).
+      setTimeout(() => { if (!loadedRef.current && navigator.onLine) location.reload(); }, 3000);
+    };
     const off = () => setOnline(false);
     setOnline(navigator.onLine);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
-    const vis = () => document.visibilityState === "visible" && requestSync(0);
+    const vis = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!loadedRef.current && navigator.onLine) on();
+      else requestSync(0);
+    };
     document.addEventListener("visibilitychange", vis);
     const iv = setInterval(() => requestSync(0), 60000);
     navigator.storage?.persist?.().catch(() => {});

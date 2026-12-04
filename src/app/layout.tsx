@@ -23,6 +23,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <ClerkProvider
       appearance={{
         variables: { colorPrimary: "#b6e34a", colorBackground: "#1c1d22", colorForeground: "#ffffff", colorInput: "#121317", colorInputForeground: "#ffffff", colorPrimaryForeground: "#121317", fontSize: "16px" },
+        elements: {
+          // White Google button with dark text, so it is easy to read.
+          socialButtonsBlockButton: { backgroundColor: "#ffffff", color: "#121317" },
+          socialButtonsBlockButtonText: { color: "#121317", fontWeight: 600 },
+        },
       }}
     >
       <html lang="en" className="dark">
