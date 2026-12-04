@@ -83,7 +83,7 @@ function ReminderTime({ time, zone, onChange }: { time: string; zone: string; on
           type="time"
           value={time}
           onChange={(e) => e.target.value && onChange({ reminder_time: e.target.value })}
-          className="h-14 rounded-xl border border-border bg-background px-4 text-2xl font-bold"
+          className="h-14 rounded-xl border border-border bg-background px-4 text-2xl font-bold [color-scheme:dark]"
         />
       </label>
       <label className="grid gap-1 text-lg">
@@ -91,7 +91,7 @@ function ReminderTime({ time, zone, onChange }: { time: string; zone: string; on
         <select
           value={zone}
           onChange={(e) => onChange({ time_zone: e.target.value })}
-          className="h-14 rounded-xl border border-border bg-background px-3 text-lg"
+          className="h-14 rounded-xl border border-border bg-background px-3 text-lg [color-scheme:dark]"
         >
           {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
         </select>
